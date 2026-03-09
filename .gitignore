@@ -1,0 +1,41 @@
+# ── Python ────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+
+# ── Virtual environment ──────────────────────
+venv/
+.venv/
+env/
+
+# ── Environment variables (secrets!) ─────────
+.env
+
+# ── Database ─────────────────────────────────
+*.db
+*.sqlite3
+
+# ── Temp files ───────────────────────────────
+temp_audio/
+*.wav
+*.ogg
+*.mp3
+
+# ── IDE ──────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ── OS ───────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── Logs ─────────────────────────────────────
+*.log

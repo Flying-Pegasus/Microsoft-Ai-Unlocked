@@ -1,0 +1,26 @@
+# ── Core ──────────────────────────────────────────
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+
+# ── Azure OpenAI ──────────────────────────────────
+openai==1.58.1
+
+# ── Google Gemini (FREE — primary LLM) ──────────
+google-genai==1.66.0
+
+# ── Azure Speech SDK ──────────────────────────────
+azure-cognitiveservices-speech==1.42.0
+
+# ── Twilio (WhatsApp) ────────────────────────────
+twilio==9.4.0
+
+# ── HTTP client (async, for downloading media) ───
+httpx==0.28.1
+
+# ── Audio processing ─────────────────────────────
+pydub==0.25.1
+audioop-lts==0.2.2          # Python 3.13+ compatibility for pydub
+
+# ── Form parsing for FastAPI ─────────────────────
+python-multipart==0.0.20

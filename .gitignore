@@ -22,6 +22,7 @@ env/
 
 # ── Temp files ───────────────────────────────
 temp_audio/
+tts_audio/
 *.wav
 *.ogg
 *.mp3

@@ -14,9 +14,11 @@ Flow:
 
 import logging
 import os
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, Form, Request, Response
+from fastapi.responses import FileResponse
 from twilio.twiml.messaging_response import MessagingResponse
 
 from app.models.conversation import (
@@ -34,6 +36,23 @@ from app.utils.audio import cleanup_temp_files, download_twilio_audio, ogg_to_wa
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
+
+# Directory for TTS audio files served publicly
+TTS_AUDIO_DIR = Path("tts_audio")
+TTS_AUDIO_DIR.mkdir(exist_ok=True)
+
+# Base URL for public access (set by ngrok or deployment)
+PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://amia-handy-rubin.ngrok-free.dev")
+
+
+@router.get("/audio/{filename}")
+async def serve_audio(filename: str):
+    """Serve TTS audio files publicly so Twilio can fetch them."""
+    file_path = TTS_AUDIO_DIR / filename
+    if not file_path.exists():
+        return Response(status_code=404, content="Not found")
+    return FileResponse(str(file_path), media_type="audio/ogg")
+
 
 # Greetings that trigger the welcome message instead of AI response
 GREETING_WORDS = {
@@ -214,12 +233,20 @@ async def _process_message(
                 tts_wav = text_to_speech(tts_text, language=detected_lang)
                 if tts_wav:
                     temp_files.append(tts_wav)
-                    # NOTE: For voice reply, we need a publicly accessible URL.
-                    # In production, upload to Azure Blob Storage.
-                    # For prototype with ngrok, we serve it from a static endpoint.
-                    # For now, we skip voice reply and just send text with a note.
-                    logger.info("TTS generated: %s (voice reply requires public URL — see README)", tts_wav)
-                    # TODO: Serve TTS file via /audio/<id> endpoint and send media_url
+
+                    # Convert WAV → OGG for WhatsApp
+                    tts_ogg = wav_to_ogg(tts_wav)
+
+                    # Copy to public-serving directory with unique name
+                    audio_id = uuid.uuid4().hex[:12]
+                    public_ogg = TTS_AUDIO_DIR / f"{audio_id}.ogg"
+                    Path(tts_ogg).rename(public_ogg)
+
+                    # Send voice note via Twilio
+                    audio_url = f"{PUBLIC_BASE_URL}/audio/{audio_id}.ogg"
+                    logger.info("Sending TTS voice reply: %s", audio_url)
+                    send_whatsapp_audio(phone, audio_url, body="🎙️ Voice reply:")
+
             except Exception as e:
                 logger.error("TTS generation error: %s", e)
 

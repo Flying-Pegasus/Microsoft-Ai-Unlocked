@@ -107,10 +107,12 @@ async def startup_event():
         logger.info("✅ All critical environment variables are set")
 
     # Optional: Azure Speech
-    if not settings.AZURE_SPEECH_KEY:
+    if not settings.AZURE_SPEECH_KEY or settings.AZURE_SPEECH_KEY == "your-azure-speech-key":
         logger.info(
             "ℹ️  AZURE_SPEECH_KEY not set — voice features will be disabled"
         )
+    else:
+        logger.info("✅ Azure Speech enabled (region=%s) — voice features active!", settings.AZURE_SPEECH_REGION)
 
     logger.info("NyayaAI is ready! Webhook URL: POST /webhook")
     logger.info("=" * 60)

@@ -114,5 +114,13 @@ async def startup_event():
     else:
         logger.info("✅ Azure Speech enabled (region=%s) — voice features active!", settings.AZURE_SPEECH_REGION)
 
+    # Log Azure Web App detection for debugging
+    import os
+    website_hostname = os.environ.get("WEBSITE_HOSTNAME")
+    if website_hostname:
+        logger.info("✅ Running on Azure Web App: https://%s", website_hostname)
+    else:
+        logger.info("ℹ️  Not running on Azure Web App (WEBSITE_HOSTNAME not set)")
+
     logger.info("NyayaAI is ready! Webhook URL: POST /webhook")
     logger.info("=" * 60)

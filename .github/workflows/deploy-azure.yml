@@ -1,0 +1,44 @@
+name: Deploy to Azure Web App
+
+on:
+  push:
+    branches:
+      - feature
+  workflow_dispatch:
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Create deployment package
+        run: |
+          # Create a zip with all app files (excluding dev/local files)
+          zip -r deploy.zip . \
+            -x ".git/*" \
+            -x ".github/*" \
+            -x "venv/*" \
+            -x ".venv/*" \
+            -x "__pycache__/*" \
+            -x "*/__pycache__/*" \
+            -x ".env" \
+            -x "*.db" \
+            -x "*.pyc" \
+            -x "temp_audio/*" \
+            -x "tts_audio/*"
+
+      - name: Deploy to Azure Web App
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: nyayaai-app
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: deploy.zip
+          startup-command: startup.sh

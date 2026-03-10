@@ -20,7 +20,9 @@ httpx==0.28.1
 
 # ── Audio processing ─────────────────────────────
 pydub==0.25.1
-audioop-lts==0.2.2          # Python 3.13+ compatibility for pydub
 
 # ── Form parsing for FastAPI ─────────────────────
 python-multipart==0.0.20
+
+# ── Production server ────────────────────────────
+gunicorn==23.0.0

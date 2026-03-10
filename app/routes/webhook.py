@@ -42,8 +42,24 @@ router = APIRouter()
 TTS_AUDIO_DIR = Path("tts_audio")
 TTS_AUDIO_DIR.mkdir(exist_ok=True)
 
-# Base URL for public access (set by ngrok or deployment)
-PUBLIC_BASE_URL = os.environ.get("PUBLIC_BASE_URL", "https://amia-handy-rubin.ngrok-free.dev")
+
+def _get_public_base_url() -> str:
+    """Get the public base URL for serving audio files.
+    
+    Priority:
+    1. PUBLIC_BASE_URL env var (explicit override)
+    2. Azure Web App: WEBSITE_HOSTNAME (auto-detected)
+    3. Fallback for local dev
+    """
+    if url := os.environ.get("PUBLIC_BASE_URL"):
+        return url.rstrip("/")
+    
+    # Azure Web App Service sets WEBSITE_HOSTNAME
+    if hostname := os.environ.get("WEBSITE_HOSTNAME"):
+        return f"https://{hostname}"
+    
+    # Fallback for local development
+    return "http://localhost:8000"
 
 
 @router.get("/audio/{filename}")
@@ -244,7 +260,8 @@ async def _process_message(
                     shutil.move(tts_ogg, str(public_ogg))
 
                     # Send voice note via Twilio
-                    audio_url = f"{PUBLIC_BASE_URL}/audio/{audio_id}.ogg"
+                    base_url = _get_public_base_url()
+                    audio_url = f"{base_url}/audio/{audio_id}.ogg"
                     logger.info("Sending TTS voice reply: %s", audio_url)
                     send_whatsapp_audio(phone, audio_url, body="🎙️ Voice reply:")
 

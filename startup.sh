@@ -1,11 +1,13 @@
 #!/bin/bash
 # Azure App Service startup script for NyayaAI
-
-set -e  # Exit on error
+# NOTE: Do NOT use set -e — dependency installation may fail on some
+# containers, and we want the app to start regardless.
 
 echo "===== NyayaAI Startup Script ====="
 echo "Date: $(date)"
 echo "Python: $(python --version 2>&1 || echo 'Not found')"
+echo "Working dir: $(pwd)"
+echo "Files: $(ls -la 2>&1 | head -5)"
 
 # Install system dependencies for Azure Speech SDK and audio processing
 # Azure App Service Linux containers allow apt-get with proper error handling

@@ -14,6 +14,7 @@ Flow:
 
 import logging
 import os
+import shutil
 import uuid
 from pathlib import Path
 
@@ -240,7 +241,7 @@ async def _process_message(
                     # Copy to public-serving directory with unique name
                     audio_id = uuid.uuid4().hex[:12]
                     public_ogg = TTS_AUDIO_DIR / f"{audio_id}.ogg"
-                    Path(tts_ogg).rename(public_ogg)
+                    shutil.move(tts_ogg, str(public_ogg))
 
                     # Send voice note via Twilio
                     audio_url = f"{PUBLIC_BASE_URL}/audio/{audio_id}.ogg"

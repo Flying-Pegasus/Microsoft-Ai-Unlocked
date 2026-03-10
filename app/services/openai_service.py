@@ -5,16 +5,26 @@ Picks provider based on LLM_PROVIDER env var ("gemini", "azure", or "openai").
 """
 
 import logging
+import time
 from app.config import settings
 from app.prompts.legal_system_prompt import SYSTEM_PROMPT
 
 logger = logging.getLogger(__name__)
 
+# Fallback model chain for Gemini (tried in order when rate-limited)
+GEMINI_FALLBACK_MODELS = [
+    "gemini-2.0-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+]
+
 
 # ── Provider: Google Gemini ───────────────────────────────────────
 def _call_gemini(messages: list[dict]) -> str:
-    """Call Google Gemini API."""
+    """Call Google Gemini API with retry and model fallback."""
     from google import genai
+    from google.genai import errors as genai_errors
 
     client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
@@ -27,18 +37,51 @@ def _call_gemini(messages: list[dict]) -> str:
         role = "user" if msg["role"] == "user" else "model"
         gemini_contents.append({"role": role, "parts": [{"text": msg["content"]}]})
 
-    response = client.models.generate_content(
-        model=settings.GEMINI_MODEL,
-        contents=gemini_contents,
-        config={
-            "system_instruction": SYSTEM_PROMPT,
-            "temperature": 0.4,
-            "max_output_tokens": 800,
-            "top_p": 0.9,
-        },
-    )
+    config = {
+        "system_instruction": SYSTEM_PROMPT,
+        "temperature": 0.4,
+        "max_output_tokens": 800,
+        "top_p": 0.9,
+    }
 
-    return response.text
+    # Build model list: configured model first, then fallbacks
+    models_to_try = [settings.GEMINI_MODEL]
+    for m in GEMINI_FALLBACK_MODELS:
+        if m not in models_to_try:
+            models_to_try.append(m)
+
+    last_error = None
+    for model_name in models_to_try:
+        # Retry up to 3 times per model with exponential backoff
+        for attempt in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=gemini_contents,
+                    config=config,
+                )
+                if attempt > 0 or model_name != settings.GEMINI_MODEL:
+                    logger.info("Gemini succeeded with model=%s attempt=%d", model_name, attempt + 1)
+                return response.text
+
+            except genai_errors.ClientError as e:
+                last_error = e
+                if "429" in str(e) or "RESOURCE_EXHAUSTED" in str(e):
+                    wait = min(2 ** attempt * 5, 30)  # 5s, 10s, 20s
+                    logger.warning(
+                        "Gemini rate limit (model=%s, attempt=%d/%d), waiting %ds...",
+                        model_name, attempt + 1, 3, wait,
+                    )
+                    time.sleep(wait)
+                else:
+                    raise  # Non-rate-limit error, don't retry
+            except Exception:
+                raise  # Unexpected error, don't retry
+
+        logger.warning("All retries exhausted for model=%s, trying next fallback...", model_name)
+
+    # All models and retries exhausted
+    raise last_error or RuntimeError("All Gemini models exhausted")
 
 
 # ── Provider: OpenAI / Azure OpenAI ──────────────────────────────

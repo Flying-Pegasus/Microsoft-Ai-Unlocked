@@ -159,16 +159,82 @@ I can help you with:
 Just ask your question in Hindi or English — I'm here to help!"
 """
 
-WELCOME_MESSAGE = """Namaste! 🙏 I'm *NyayaAI* — your AI legal awareness assistant.
+WELCOME_MESSAGE = """🙏 Namaste! I'm *NyayaAI* — your AI legal awareness assistant.
 
-I can help you with:
-📋 *FIR Filing* — How to file, your rights, what to do if police refuse
-🛒 *Consumer Rights* — Refunds, complaints, defective products
-🏠 *Tenant Issues* — Security deposit, eviction, rent disputes
-📄 *RTI Applications* — How to file, fees, timelines
-👔 *Workplace Rights* — Harassment, salary issues, maternity leave
-📝 *Draft Documents* — FIR complaints, consumer complaints, RTI applications, legal notices
+Type a *number* to get started, or ask any legal question directly:
 
-Just ask your question in Hindi or English — I'm here to help!
+*1.* 📋 FIR Filing — How to file, rights, police refusal
+*2.* 🛒 Consumer Complaint — Refunds, defective products
+*3.* 🏠 Tenant / Landlord — Deposit, eviction, rent
+*4.* 📄 RTI Application — File RTI, fees, timelines
+*5.* 👔 Workplace Rights — Harassment, salary, maternity
+*6.* 📝 Draft a Document — FIR, complaint, RTI, legal notice
+*7.* 🆘 Free Legal Aid — NALSA, helplines, eligibility
+
+Or just type your question in *Hindi* or *English*!
 
 _⚖️ NyayaAI provides legal awareness only, not professional legal advice._"""
+
+# ── Quick-reply menu mappings ─────────────────────────────────────
+MENU_RESPONSES = {
+    "1": "I want to know how to file an FIR. Explain the complete process step by step, including Zero FIR, e-FIR options, and what to do if police refuse to file it.",
+    "2": "I have a consumer complaint. Explain my consumer rights under Consumer Protection Act 2019, how to file a complaint on e-Daakhil portal, and the jurisdiction limits.",
+    "3": "I have a tenant/landlord dispute. Explain tenant rights, security deposit rules, eviction process, and how to resolve rent disputes.",
+    "4": "I want to file an RTI application. Explain the complete RTI process step by step, fees, timelines, and how to file online.",
+    "5": "Explain my workplace rights — covering POSH Act for harassment, salary/wage rights, wrongful termination, and maternity benefits.",
+    "6": "I need help drafting a legal document. Ask me what type of document I need (FIR complaint, consumer complaint, RTI application, or legal notice) and then collect the required details from me step by step before generating the draft.",
+    "7": "Explain who qualifies for free legal aid in India, how to contact NALSA/DLSA, the Tele-Law helpline, and Lok Adalat options.",
+}
+
+# ── Draft generation — dedicated prompts ──────────────────────────
+DRAFT_PROMPTS = {
+    "fir": (
+        "The user wants to draft an FIR complaint. Ask them these questions ONE BY ONE "
+        "(don't ask all at once — wait for each answer):\n"
+        "1. What happened? (brief description of the incident)\n"
+        "2. When did it happen? (date and approximate time)\n"
+        "3. Where did it happen? (location/address)\n"
+        "4. Who was involved? (description of accused if known)\n"
+        "5. What was lost/damaged? (list of items, estimated value)\n"
+        "6. Any witnesses? (names if known)\n\n"
+        "Once you have all details, generate a properly formatted FIR complaint draft "
+        "with sections: Subject, Complainant Details [placeholders], Incident Details, "
+        "Items Lost/Damaged, Witnesses, and Prayer/Request. Include relevant BNS sections."
+    ),
+    "consumer": (
+        "The user wants to draft a consumer complaint. Ask them these questions ONE BY ONE:\n"
+        "1. What product/service is the complaint about?\n"
+        "2. Which company/seller/platform?\n"
+        "3. When did you purchase it? (date and amount paid)\n"
+        "4. What is the problem?\n"
+        "5. Have you already contacted the company? What was their response?\n"
+        "6. What resolution do you want? (refund/replacement/compensation)\n\n"
+        "Once you have all details, generate a formatted consumer complaint draft "
+        "suitable for filing on e-Daakhil (edaakhil.nic.in) with proper sections: "
+        "Complainant, Opposite Party, Facts, Deficiency/Defect, Relief Sought. "
+        "Reference Consumer Protection Act 2019."
+    ),
+    "rti": (
+        "The user wants to draft an RTI application. Ask them these questions ONE BY ONE:\n"
+        "1. Which government department/authority is this for?\n"
+        "2. What information do you want to obtain?\n"
+        "3. For what time period?\n"
+        "4. Any specific file/reference number you know?\n\n"
+        "Once you have all details, generate a properly formatted RTI application "
+        "addressed to the Public Information Officer with proper format including: "
+        "Subject, Reference to RTI Act 2005 Section 6(1), specific questions numbered, "
+        "mode of information delivery (email/post), and fee payment note (₹10)."
+    ),
+    "notice": (
+        "The user wants to draft a legal notice. Ask them these questions ONE BY ONE:\n"
+        "1. Who is the notice being sent to? (person/company name and address)\n"
+        "2. What is the issue/dispute about?\n"
+        "3. What has the other party done (or failed to do)?\n"
+        "4. What do you demand from them?\n"
+        "5. What is your deadline for them to respond?\n\n"
+        "Once you have all details, generate a properly formatted legal notice with: "
+        "Date, From (placeholder), To (their details), Subject, Body with facts and "
+        "legal references, Demand, Timeline, and Consequences of non-compliance. "
+        "Use formal legal language but keep it understandable."
+    ),
+}

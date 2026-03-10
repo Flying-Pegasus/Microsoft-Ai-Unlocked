@@ -11,6 +11,7 @@ import sys
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pathlib import Path
 
 from app.config import settings
@@ -51,20 +52,15 @@ AUDIO_DIR.mkdir(exist_ok=True)
 # ── Routes ────────────────────────────────────────────────────────
 app.include_router(webhook_router, tags=["WhatsApp Webhook"])
 
+# Mount static files (CSS, JS, images, etc.)
+STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# ── Root endpoint ─────────────────────────────────────────────────
+
+# ── Root endpoint — serves the landing page ──────────────────────
 @app.get("/")
 async def root():
-    return {
-        "service": "NyayaAI",
-        "version": "1.0.0",
-        "description": "AI-powered legal awareness assistant for Indian citizens",
-        "status": "running",
-        "endpoints": {
-            "webhook": "POST /webhook — Twilio WhatsApp webhook",
-            "health": "GET /health — Health check",
-        },
-    }
+    return FileResponse(str(STATIC_DIR / "index.html"))
 
 
 @app.on_event("startup")

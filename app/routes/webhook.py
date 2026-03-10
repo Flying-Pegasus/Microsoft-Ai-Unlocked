@@ -25,7 +25,7 @@ from app.models.conversation import (
     is_new_user,
     save_message,
 )
-from app.prompts.legal_system_prompt import WELCOME_MESSAGE
+from app.prompts.legal_system_prompt import WELCOME_MESSAGE, MENU_RESPONSES, DRAFT_PROMPTS
 from app.services.openai_service import get_legal_response
 from app.services.speech_service import speech_to_text, strip_markdown_for_tts, text_to_speech
 from app.services.whatsapp_service import send_whatsapp_message, send_whatsapp_audio
@@ -155,19 +155,43 @@ async def _process_message(
             )
             return
 
-        # ── Handle greetings (new or returning user) ──────────────
-        if _is_greeting(user_text) and is_new_user(phone):
+        # ── Handle greetings ──────────────────────────────────────
+        if _is_greeting(user_text):
             send_whatsapp_message(phone, WELCOME_MESSAGE)
             save_message(phone, "user", user_text)
             save_message(phone, "assistant", WELCOME_MESSAGE)
             return
 
+        # ── Handle numbered menu selections ───────────────────────
+        menu_query = MENU_RESPONSES.get(user_text.strip())
+        if menu_query:
+            user_text = menu_query  # Replace with the expanded query
+
+        # ── Handle draft shortcuts ────────────────────────────────
+        lowered = user_text.strip().lower()
+        draft_override = None
+        if lowered in ("6",):
+            # Already handled above via MENU_RESPONSES
+            pass
+        for keyword, prompt_key in [("draft fir", "fir"), ("draft consumer", "consumer"),
+                                     ("draft rti", "rti"), ("draft notice", "notice"),
+                                     ("fir draft", "fir"), ("consumer complaint draft", "consumer"),
+                                     ("rti draft", "rti"), ("legal notice draft", "notice")]:
+            if keyword in lowered:
+                draft_override = DRAFT_PROMPTS[prompt_key]
+                break
+
         # ── Main AI pipeline ──────────────────────────────────────
         # Get conversation history
         history = get_history(phone)
 
+        # If draft override, prepend the draft instruction to the user message
+        effective_message = user_text
+        if draft_override:
+            effective_message = f"[INSTRUCTION FOR THIS CONVERSATION: {draft_override}]\n\nUser says: {user_text}"
+
         # Get AI response
-        ai_response = await get_legal_response(user_text, history)
+        ai_response = await get_legal_response(effective_message, history)
 
         # Save both messages to history
         save_message(phone, "user", user_text)

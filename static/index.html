@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NyayaAI — AI Legal Assistant for India</title>
+    <style>
+        :root {
+            --primary: #1a56db;
+            --primary-light: #e8effc;
+            --accent: #059669;
+            --dark: #111827;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --white: #ffffff;
+            --orange: #ea580c;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+            color: var(--dark);
+            line-height: 1.6;
+            background: var(--white);
+        }
+
+        /* ── Header / Navbar ────────────────────────────── */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e5e7eb;
+            padding: 0.75rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .logo span {
+            color: var(--primary);
+        }
+
+        .logo .hindi {
+            font-size: 0.85rem;
+            color: var(--gray);
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+
+        nav a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            background: var(--primary-light);
+            transition: all 0.2s;
+        }
+
+        nav a:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        /* ── Hero ───────────────────────────────────────── */
+        .hero {
+            padding: 8rem 2rem 4rem;
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-light) 0%, #f0fdf4 100%);
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 .highlight {
+            color: var(--primary);
+        }
+
+        .hero p.tagline {
+            font-size: 1.25rem;
+            color: var(--gray);
+            max-width: 650px;
+            margin: 0 auto 2rem;
+        }
+
+        .hero-badges {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2.5rem;
+        }
+
+        .badge {
+            background: var(--white);
+            border: 1px solid #e5e7eb;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .badge.green {
+            border-color: #bbf7d0;
+            background: #f0fdf4;
+            color: var(--accent);
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.9rem 2rem;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-whatsapp {
+            background: #25d366;
+            color: var(--white);
+            box-shadow: 0 4px 14px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(37, 211, 102, 0.4);
+        }
+
+        .btn-outline {
+            background: var(--white);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: var(--white);
+        }
+
+        .hero-note {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+
+        /* ── Features ───────────────────────────────────── */
+        .features {
+            padding: 5rem 2rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: var(--gray);
+            font-size: 1.05rem;
+            margin-bottom: 3rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .feature-card {
+            background: var(--white);
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 1.75rem;
+            transition: all 0.2s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(26, 86, 219, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        .fi-blue {
+            background: var(--primary-light);
+        }
+
+        .fi-green {
+            background: #f0fdf4;
+        }
+
+        .fi-orange {
+            background: #fff7ed;
+        }
+
+        .fi-purple {
+            background: #f5f3ff;
+        }
+
+        .fi-red {
+            background: #fef2f2;
+        }
+
+        .fi-teal {
+            background: #f0fdfa;
+        }
+
+        /* ── How It Works ───────────────────────────────── */
+        .how-it-works {
+            padding: 5rem 2rem;
+            background: var(--light-gray);
+        }
+
+        .steps {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .step {
+            display: flex;
+            gap: 1.5rem;
+            align-items: flex-start;
+        }
+
+        .step-num {
+            min-width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .step-content h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .step-content p {
+            color: var(--gray);
+            font-size: 0.95rem;
+        }
+
+        /* ── Personas ───────────────────────────────────── */
+        .personas {
+            padding: 5rem 2rem;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .persona-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .persona-card {
+            background: var(--light-gray);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .persona-card .name {
+            font-weight: 800;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .persona-card .meta {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .persona-card .problem {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .persona-card .solution {
+            color: var(--accent);
+            font-size: 0.95rem;
+        }
+
+        /* ── Tech Stack ─────────────────────────────────── */
+        .tech {
+            padding: 5rem 2rem;
+            background: var(--dark);
+            color: var(--white);
+            text-align: center;
+        }
+
+        .tech .section-title {
+            color: var(--white);
+        }
+
+        .tech .section-subtitle {
+            color: #9ca3af;
+        }
+
+        .tech-pills {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .tech-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #d1d5db;
+            font-weight: 500;
+        }
+
+        /* ── Footer ─────────────────────────────────────── */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #e5e7eb;
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        /* ── Responsive ─────────────────────────────────── */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero {
+                padding: 6rem 1.25rem 3rem;
+            }
+
+            .features,
+            .personas {
+                padding: 3rem 1.25rem;
+            }
+
+            .persona-grid {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                padding: 0.75rem 1rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="logo">⚖️ Nyaya<span>AI</span> <span class="hindi">न्यायAI</span></div>
+        <a href="#try-it">Try on WhatsApp →</a>
+    </nav>
+
+    <!-- ── Hero ────────────────────────────────────────── -->
+    <section class="hero" id="top">
+        <div class="hero-badges">
+            <span class="badge green">✅ Live on WhatsApp</span>
+            <span class="badge">🇮🇳 Hindi + English</span>
+            <span class="badge">🆓 100% Free</span>
+        </div>
+        <h1>AI Legal Awareness<br>for <span class="highlight">Every Indian Citizen</span></h1>
+        <p class="tagline">
+            Ask legal questions on WhatsApp in Hindi or English. Get clear answers, step-by-step guidance,
+            and ready-to-use drafts for FIRs, complaints, RTI applications, and legal notices.
+        </p>
+        <div class="cta-group" id="try-it">
+            <a class="btn btn-whatsapp" href="https://wa.me/14155238886?text=join%20pulling-serious" target="_blank">
+                💬 Chat on WhatsApp
+            </a>
+            <a class="btn btn-outline" href="#features">See Features</a>
+        </div>
+        <p class="hero-note">
+            Powered by AI · Not a substitute for professional legal advice
+        </p>
+    </section>
+
+    <!-- ── Features ────────────────────────────────────── -->
+    <section class="features" id="features">
+        <h2 class="section-title">What NyayaAI Can Do</h2>
+        <p class="section-subtitle">Simple legal guidance at your fingertips — no lawyer fees, no complex language</p>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon fi-blue">📋</div>
+                <h3>FIR Filing Guide</h3>
+                <p>Step-by-step FIR process, Zero FIR, e-FIR portals, and what to do if police refuse. References new
+                    BNSS 2023 law.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-green">🛒</div>
+                <h3>Consumer Rights</h3>
+                <p>Know your rights under Consumer Protection Act 2019. File complaints on e-Daakhil portal. No lawyer
+                    needed.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-orange">🏠</div>
+                <h3>Tenant & Landlord</h3>
+                <p>Security deposit rules, eviction process, rent agreement basics, and dispute resolution steps.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-purple">📄</div>
+                <h3>RTI Applications</h3>
+                <p>How to file RTI online, fees (₹10), 30-day response deadline, appeal process, and penalty provisions.
+                </p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-red">👔</div>
+                <h3>Workplace Rights</h3>
+                <p>POSH Act guidance, salary/wage disputes, wrongful termination, maternity benefits (26 weeks).</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon fi-teal">📝</div>
+                <h3>Draft Documents</h3>
+                <p>Auto-generate FIR complaints, consumer complaints, RTI applications, and legal notices. Ready to use.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── How It Works ────────────────────────────────── -->
+    <section class="how-it-works">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">3 simple steps — no app download, no registration</p>
+
+        <div class="steps">
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h3>Open WhatsApp</h3>
+                    <p>Send a message to our WhatsApp number. No app to install — works on any phone with WhatsApp.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h3>Ask Your Question</h3>
+                    <p>Type in Hindi, English, or Hinglish. Ask about FIR filing, consumer rights, rent disputes —
+                        anything legal. Or pick from the menu.</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h3>Get Clear Guidance</h3>
+                    <p>Receive step-by-step instructions, relevant laws, helpline numbers, and ready-to-use document
+                        drafts — instantly.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Personas ────────────────────────────────────── -->
+    <section class="personas">
+        <h2 class="section-title">Who Is This For?</h2>
+        <p class="section-subtitle">Real people, real problems — solved with AI</p>
+
+        <div class="persona-grid">
+            <div class="persona-card">
+                <div class="name">🧑‍💼 Ramesh Kumar</div>
+                <div class="meta">42 · Small shop owner · Tier-2 city</div>
+                <div class="problem">❌ A customer refuses to pay. Doesn't know legal steps.</div>
+                <div class="solution">✅ NyayaAI explains consumer & small-claims options in Hindi, generates a complaint
+                    draft, and guides next steps.</div>
+            </div>
+            <div class="persona-card">
+                <div class="name">👩‍🎓 Ayesha Khan</div>
+                <div class="meta">21 · College student · Metro city</div>
+                <div class="problem">❌ Online shopping refund denied by e-commerce platform.</div>
+                <div class="solution">✅ NyayaAI provides consumer rights explanation and auto-generates a consumer forum
+                    complaint.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ── Tech Stack ────────────────────────────────────
+    <section class="tech">
+        <h2 class="section-title">Technology Stack</h2>
+        <p class="section-subtitle">Built on robust, scalable cloud services</p>
+        <div class="tech-pills">
+            <span class="tech-pill">Google Gemini 2.5 Flash</span>
+            <span class="tech-pill">Azure OpenAI (planned)</span>
+            <span class="tech-pill">Azure Speech Services</span>
+            <span class="tech-pill">Azure AI Search</span>
+            <span class="tech-pill">Twilio WhatsApp API</span>
+            <span class="tech-pill">Python / FastAPI</span>
+            <span class="tech-pill">SQLite</span>
+            <span class="tech-pill">Azure App Service</span>
+        </div>
+    </section> -->
+
+    <!-- ── Footer ──────────────────────────────────────── -->
+    <footer>
+        <p>
+            ⚖️ <strong>NyayaAI</strong> provides legal awareness only, not professional legal advice.
+            For specific legal matters, contact <a href="tel:18001100031">NALSA Helpline: 1800-11-0031</a> (toll-free).
+        </p>
+        <p style="margin-top: 0.5rem;">
+            Built for the Microsoft AI Unlocked Hackathon 🇮🇳 · © 2026
+        </p>
+    </footer>
+
+</body>
+
+</html>
